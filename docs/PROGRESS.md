@@ -42,8 +42,11 @@ Clean `npm ci --no-audit` completed successfully using the pinned Node 24.15.0 r
 
 `npm run audit:production`: zero vulnerabilities. Production server was started locally with `GUIDEBOOK_MODE=demo` deliberately set: demo session POST returned 404; session and students APIs returned 401; login contained no demo role selector. No live Google, Sheets or GitHub credentials/data were used. Scheduled trigger registration is defined, while the actual scheduler trigger is not exercised by the Auth/SQL/Functions-only emulator run; its guarded import engine is tested directly.
 
-The full CI command passed before adding the separately verified production-audit step to that command. Test screenshots initially caused a Playwright caret-style hydration warning during capture; normal functional journeys were clean. Capture now preserves the initial caret style; all three responsive/axe cases passed again without the hydration warning before push.
+The complete command including production audit also passed on GitHub for the initial implementation commit: https://github.com/Anandha-scraper/GuideBook/actions/runs/52926701294. Test screenshots initially caused a Playwright caret-style hydration warning during capture; normal functional journeys were clean. Capture now preserves the initial caret style; all three responsive/axe cases passed again without the hydration warning before push.
 
 ## Production status
 
 The complete evening UI is ready as a local demo. The real backend and import transaction foundation are tested locally; richer live dashboard composition, real provider authorization, departmental write/export/assessment policies, production sizing/backup/monitoring, repository environment/branch protections and actual release smoke checks remain open. Deployment configuration is committed with fail-closed setup/readiness gates. No cloud release or paid provisioning has occurred.
+
+
+Final UI review corrected the selected-month contribution date/range and replaces unavailable coding records with an explicit empty state instead of a zero-progress chart. Lint, types, all 12 browser cases (including new assertions for these states), axe/viewport checks and the production build passed again. The follow-up dev push triggers a fresh full GitHub run.
