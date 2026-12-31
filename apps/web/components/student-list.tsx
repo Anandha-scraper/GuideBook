@@ -1,4 +1,5 @@
 'use client';
+import { useUIRuntime } from './runtime';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useReactTable, getCoreRowModel, getPaginationRowModel, getSortedRowModel, flexRender, type ColumnDef, type SortingState } from '@tanstack/react-table';
@@ -6,9 +7,10 @@ import { Search, ChevronLeft, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { solvedAt, type Student, type Role } from '@guidebook/shared';
 import { Badge, Empty, number } from './ui';
 export function StudentList({ students, role, month, title = 'Student directory', onlyReviews = false }: { students: Student[]; role: Role; month: number; title?: string; onlyReviews?: boolean }) {
+  const runtime = useUIRuntime();
   const [query, setQuery] = useState(''), [status, setStatus] = useState('all'), [level, setLevel] = useState('all'), [sorting, setSorting] = useState<SortingState>([]);
   const data = useMemo(() => students.filter(s => (s.name + ' ' + s.registerNumber).toLowerCase().includes(query.toLowerCase()) && (status === 'all' || s.academicStatus === status) && (level === 'all' || s.codingLevel === level) && (!onlyReviews || s.nextReview <= '2026-12-31' || s.verification === 'Pending review')), [students, query, status, level, onlyReviews]);
-  const link = (student: Student) => `/${role}/${role === 'mentor' ? 'mentees' : 'students'}/${student.id}`;
+  const link = (student: Student) => runtime.studentHref(role, student.id);
   const columns = useMemo<ColumnDef<Student>[]>(() => [
     { accessorKey: 'name', header: 'Student', cell: ({ row }) => <Link className="student-name" href={link(row.original)}><span className="student-initials">{row.original.name.split(' ').map(n => n[0]).slice(0, 2).join('')}</span><span><strong>{row.original.name}</strong><small>{row.original.registerNumber}</small></span></Link> },
     { accessorKey: 'year', header: 'Year / section', cell: ({ row }) => <span>Year {row.original.year} · {row.original.section}</span> },

@@ -24,7 +24,8 @@
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
     "zod": "4.6.7",
-    "@guidebook/sql-admin": "*"
+    "@guidebook/sql-admin": "*",
+    "@guidebook/demo-data": "*"
   },
   "engines": {
     "node": ">=24.12 <25"

@@ -1,6 +1,19 @@
 # Guidebook · Fieldnotes
 
-Student development and mentoring for KSRCE CSE. A complete local demo uses deterministic synthetic data; the live backend is developed separately against isolated Firebase emulators.
+Student development and mentoring for KSRCE CSE. A complete public/static demo uses deterministic synthetic data; the live backend is developed separately against isolated Firebase emulators.
+
+## Public static demo
+
+The free Firebase Hosting release targets https://guidebook-cse.web.app. It shares the approved Fieldnotes UI and synthetic fixtures with the local app. Browser saves survive reload and persona switching in that browser. Use **Reset demo** to start fresh. These role choices demonstrate fictional views; they are not real account authentication. No private student records or live provider requests are included.
+
+Build and verify the exact static artifact:
+
+```sh
+npm run build:demo
+npm run test:demo
+```
+
+Tests serve the artifact using the Firebase Hosting emulator on port 3001. For interactive static preview: `npx firebase emulators:start --only hosting --config firebase.demo.json --project demo-guidebook`.
 
 ## Run the evening demo
 
@@ -36,6 +49,8 @@ Playwright starts/stops its own local demo server unless one is already running.
 
 ## Application and access
 
+- `apps/demo`: Next.js static export, browser-only synthetic operations, localStorage validation/reset and finite deep links.
+- `packages/demo-data`: fictional fixtures and shared demo types; browser operations contain no server imports.
 - `apps/web`: Next.js App Router, React, strict TypeScript, Tailwind, accessible Radix dialogs, TanStack Table, Lucide and Chart.js.
 - `packages/shared`: validation, scoped permissions, metrics and streak rules.
 - `dataconnect`: relational schema and server-only named connector operations.
@@ -56,8 +71,8 @@ Real imported marks are read-only. App-owned reviews/goals, evidence access, exp
 
 ## Git and selective releases
 
-Work on **dev**. Review **dev → main** PRs before merging. No production workflow runs on dev or a PR. The production orchestrator compares main with the last fully successful production workflow; failed or superseded releases cannot lose changes. Docs/tests select no cloud target; web selects App Hosting; Functions selects Functions; SQL/shared/root/unknown changes select all. Selected deployment order is SQL → Functions → App Hosting, followed by actual health checks.
+Work on **dev**, then promote through tested **dev → main** PRs. **main** is the default and sole deployment branch. Main merges run full CI and selectively deploy the tested static demo to free Firebase Hosting with short-lived OIDC credentials. Docs/tests and backend-only changes do not publish. No SQL, Functions or App Hosting deployment is active. See [release setup](docs/RELEASE.md), [phase progress](docs/PROGRESS.md) and [demo walkthrough](docs/DEMO.md).
 
-Production release is blocked by default. Owner-approved configuration, migration review, protected `production` environment, OIDC/WIF, confirmed cloud IDs and budget are required. The checked-in SQL IDs are explicitly local only; App Hosting has not been provisioned. See [release setup](docs/RELEASE.md), [phase progress](docs/PROGRESS.md) and [demo walkthrough](docs/DEMO.md). Never enable independent App Hosting branch rollout alongside this orchestrator.
+The live backend remains separately gated on owner-approved policies, operations and any future paid-resource approval. Do not enable independent App Hosting branch rollout alongside this orchestrator.
 
 The supplied handoff and private setup remain ignored and are not public application assets. Only the provided vector brand files are included.

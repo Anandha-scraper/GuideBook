@@ -50,3 +50,13 @@ The complete evening UI is ready as a local demo. The real backend and import tr
 
 
 Final UI review corrected the selected-month contribution date/range and replaces unavailable coding records with an explicit empty state instead of a zero-progress chart. Lint, types, all 12 browser cases (including new assertions for these states), axe/viewport checks and the production build passed again. The follow-up dev push triggers a fresh full GitHub run.
+
+## Approved free Hosting release — 31 December 2026
+
+The owner approved a free Firebase Hosting demo, then explicitly approved implementation, promotion and deployment. A separate `apps/demo` static export reuses all Fieldnotes client UI/assets and pure fictional fixtures. Its browser adapter validates and bounds localStorage, preserves edits across role switching, supports reset/corrupt/blocked-storage recovery, and never calls a backend. Existing live server authentication and authorization remain intact. Detail links use student query parameters on finite exported pages; known deep links refresh and unknown routes/APIs return 404.
+
+The existing department project/site is `guidebook-cse`; billing was verified disabled. A dedicated Hosting deployment identity uses short-lived GitHub OIDC restricted to the exact repository, main ref, deployment workflow and push event. The active workflow publishes only tested Hosting static files; the live deployment scaffold is now a nonexecuting example. Full final regression and remote release verification are recorded below once completed.
+
+Local release verification passed: lint, strict types, Functions build, production web build, static production build/artifact checks and zero production audit vulnerabilities. Suite totals are 28 unit/component/provider, 14 Node classifier/preflight, 14 Route Handler integration, 12 real Auth/SQL/Functions emulator, 12 existing web browser and 9 static browser checks: **89 checks**. Static checks cover all role destinations, direct detail refresh, chart filters, saved/reset goals and reviews, failed/corrected imports, corrupt/blocked storage, seven widths, mobile navigation and axe. Browser assertions observe no API or external provider calls. Goal interaction was corrected after a timing failure, then affected unit/build/browser suites were rerun successfully.
+
+GitHub main protection was prepared with required PRs, the existing CI check, up-to-date branches and conversation resolution, applying to admins and preventing force pushes/deletion. Saving it currently awaits GitHub’s fresh authentication; it is not yet claimed as enabled. Remote CI, main promotion and deployed verification are pending this commit’s push.

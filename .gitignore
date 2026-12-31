@@ -16,3 +16,7 @@ coverage/
 
 dataconnect/.dataconnect/
 functions/lib/
+
+apps/demo/out/
+
+gha-creds-*.json

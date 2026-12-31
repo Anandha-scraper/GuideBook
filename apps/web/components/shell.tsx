@@ -1,4 +1,5 @@
 'use client';
+import { useUIRuntime } from './runtime';
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -12,11 +13,12 @@ const navigation = {
 };
 export const roleLabels: Record<Role, string> = { student: 'Student', mentor: 'Faculty / Mentor', hod: 'Head of department' };
 export function AppShell({ identity, children, demo = true }: { identity: Identity; children: React.ReactNode; demo?: boolean }) {
-  const path = usePathname(); const router = useRouter(); const [open, setOpen] = useState(false);
+  const runtime = useUIRuntime();
+  const path = usePathname().replace(/\/$/, ''); const router = useRouter(); const [open, setOpen] = useState(false);
   const links = navigation[identity.role];
   const active = (slug: string) => slug ? path.startsWith(`/${identity.role}/${slug}`) : path === `/${identity.role}`;
   function navContent(mobile = false) { return <nav aria-label={mobile ? 'All destinations' : 'Workspace'} className={mobile ? 'drawer-nav' : 'side-nav'}>{links.map(({ slug, label, icon: Icon }, index) => <Link key={slug} href={`/${identity.role}${slug ? '/' + slug : ''}`} onClick={() => setOpen(false)} aria-current={active(slug) ? 'page' : undefined} className={`nav-tile tone-${index % 4} ${active(slug) ? 'active' : ''}`}><Icon size={21} aria-hidden="true"/><span>{label}</span></Link>)}</nav>; }
-  async function logout() { await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); router.push('/login'); router.refresh(); }
+  async function logout() { await runtime.request('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); router.push('/login'); runtime.refresh(); }
   const mobilePrimary = identity.role === 'student' ? [links[0], links[2], links[4]] : [links[0], links[1], links[3]];
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to content</a>

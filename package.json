@@ -14,17 +14,19 @@
     "dev": "node scripts/dev.mjs",
     "build": "GUIDEBOOK_MODE=production npm run build -w @guidebook/web",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p apps/web/tsconfig.json && tsc --noEmit -p packages/shared/tsconfig.json",
+    "typecheck": "tsc --noEmit -p apps/web/tsconfig.json && tsc --noEmit -p packages/shared/tsconfig.json && tsc --noEmit -p apps/demo/tsconfig.json",
     "test:unit": "vitest run --project unit && node --test scripts/*.test.mjs",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
-    "ci:check": "npm run lint && npm run typecheck && npm run test:unit && npm run test:integration && npm run test:emulators && npm run audit:production && npm run build && npm run test:e2e",
+    "ci:check": "npm run lint && npm run typecheck && npm run test:unit && npm run test:integration && npm run test:emulators && npm run audit:production && npm run build && npm run test:e2e && npm run build:demo && npm run test:demo",
     "test:emulators": "node scripts/emulator-check.mjs",
     "test:emulator-suite": "vitest run --project emulators",
     "sql:generate": "firebase dataconnect:sdk:generate --project demo-guidebook",
     "deploy:preflight": "node scripts/release-preflight.mjs",
     "deploy:smoke": "node scripts/release-smoke.mjs",
-    "audit:production": "npm audit --omit=dev --audit-level=high"
+    "audit:production": "npm audit --omit=dev --audit-level=high",
+    "build:demo": "npm run build -w @guidebook/demo && node scripts/check-demo-artifact.mjs",
+    "test:demo": "playwright test --config playwright.demo.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
