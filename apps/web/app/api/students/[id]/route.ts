@@ -1,0 +1,3 @@
+import { authenticated, json, failure, ApiError } from '@/lib/server/http';
+import { scopedStudents, getStore } from '@/lib/server/store';
+export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) { try { const session = await authenticated(); const { id } = await params; if (session.mode === 'firebase') { const { liveDetail } = await import('@/lib/server/sql-repository'); return json(await liveDetail(session.identity, id)); } const student = scopedStudents(session).find(s => s.id === id); if (!student) throw new ApiError(404, 'NOT_FOUND', 'Student record is unavailable.'); return json({ student, reviews: getStore(session).reviews.filter(r => r.studentId === id) }); } catch (error) { return failure(error); } }

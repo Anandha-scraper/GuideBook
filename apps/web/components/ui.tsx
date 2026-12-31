@@ -1,0 +1,11 @@
+'use client';
+import { ArrowUpRight, Info, Inbox, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+export function Card({ title, eyebrow, children, action, className = '' }: { title: string; eyebrow?: string; children: React.ReactNode; action?: React.ReactNode; className?: string }) { return <section className={`card ${className}`}><div className="card-heading"><div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h2>{title}</h2></div>{action}</div>{children}</section>; }
+export function Metric({ label, value, detail, icon: Icon, tone = 'mint' }: { label: string; value: React.ReactNode; detail: string; icon: LucideIcon; tone?: string }) { return <div className={`metric metric-${tone}`}><div className="metric-top"><span>{label}</span><Icon size={21} strokeWidth={1.7}/></div><strong>{value}</strong><p>{detail}</p></div>; }
+export function Badge({ status }: { status: string }) { const tone = ['On track', 'Verified', 'Completed', 'Connected', 'Published'].includes(status) ? 'green' : ['At risk', 'Failed'].includes(status) ? 'red' : ['Pending review', 'In progress', 'Review due', 'Stale'].includes(status) ? 'amber' : 'slate'; return <span className={`badge badge-${tone}`}><i/>{status}</span>; }
+export function Empty({ title = 'Nothing here yet.', children }: { title?: string; children?: React.ReactNode }) { return <div className="empty-state"><Inbox size={30} strokeWidth={1.4}/><h3>{title}</h3><p>{children ?? 'Try changing your filters to see more records.'}</p></div>; }
+export function Hint({ children }: { children: React.ReactNode }) { return <p className="hint"><Info size={14}/><span>{children}</span></p>; }
+export function ViewLink({ href, children = 'View all' }: { href: string; children?: React.ReactNode }) { return <Link className="view-link" href={href}>{children}<ArrowUpRight size={14}/></Link>; }
+export const number = (v: number | null | undefined) => v == null ? 'Not available' : new Intl.NumberFormat('en-IN').format(v);
+export function dateLabel(value: string) { return new Date(value + (value.length === 10 ? 'T00:00:00Z' : '')).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }); }

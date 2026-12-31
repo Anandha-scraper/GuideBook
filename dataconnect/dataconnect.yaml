@@ -1,0 +1,13 @@
+# Local-only IDs. Deployment preflight requires owner-approved production config.
+specVersion: "v1"
+serviceId: guidebook-local
+location: us-central1
+schema:
+  source: ./schema
+  datasource:
+    postgresql:
+      database: guidebook
+      cloudSql:
+        instanceId: guidebook-local-only
+      schemaValidation: COMPATIBLE
+connectorDirs: [./guidebook]

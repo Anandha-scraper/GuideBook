@@ -1,0 +1,151 @@
+# Core records remain relational; all client operations are denied by default.
+type Department @table(key: "id") {
+  id: String!
+  name: String!
+  reportingTimezone: String! @default(value: "Asia/Kolkata")
+}
+type User @table(key: "uid") {
+  uid: String!
+  department: Department!
+  name: String!
+  verifiedEmail: String!
+  role: String!
+  active: Boolean! @default(value: false)
+  connectionAdmin: Boolean! @default(value: false)
+}
+type Student @table(key: "id") @unique(fields: ["department", "registerNumber"]) @index(fields: ["departmentId", "year", "section"]) {
+  id: String!
+  department: Department!
+  account: User @unique
+  registerNumber: String!
+  name: String!
+  year: Int!
+  section: String!
+  academicStatus: String
+  codingLevel: String
+  cgpa: Float
+  verification: String
+  nextReview: Date
+  supportReason: String
+  projectsCompleted: Int
+  mockInterviews: Int
+  lastActivity: Date
+}
+type MentorAssignment @table(key: ["mentor", "student"]) {
+  mentor: User!
+  student: Student!
+  active: Boolean! @default(value: true)
+  startsAt: Date!
+  endsAt: Date
+}
+type CodingRecord @table(key: ["student", "month"]) {
+  student: Student!
+  month: Date!
+  newProblems: Int
+  easy: Int
+  medium: Int
+  hard: Int
+  participated: Boolean
+  observedAt: Timestamp!
+  sourceKey: String!
+  mappingVersion: Int!
+}
+type AcademicRecord @table(key: ["student", "semester", "subject"]) {
+  student: Student!
+  semester: Int!
+  subject: String!
+  marks: Float
+  maximum: Float
+  verification: String!
+  observedAt: Timestamp!
+  sourceKey: String!
+}
+type GithubActivity @table(key: ["student", "date"]) {
+  student: Student!
+  date: Date!
+  contributions: Int
+  observedAt: Timestamp!
+  consentLinked: Boolean!
+}
+type Project @table {
+  student: Student!
+  sourceKey: String!
+  name: String!
+  description: String
+  state: String!
+  observedAt: Timestamp!
+}
+type Evidence @table {
+  student: Student!
+  project: Project
+  sourceKey: String!
+  label: String!
+  httpsUrl: String
+  verification: String!
+  observedAt: Timestamp!
+}
+type Review @table {
+  student: Student!
+  author: User!
+  note: String!
+  action: String!
+  dueDate: Date!
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+type Goal @table(key: ["student", "key"]) {
+  student: Student!
+  key: String!
+  title: String!
+  complete: Boolean! @default(value: false)
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+type Source @table(key: "id") {
+  id: String!
+  department: Department!
+  label: String!
+  approved: Boolean! @default(value: false)
+  secretReference: String!
+  currentRunKey: String
+  lastSuccess: Timestamp
+  lockOwner: String
+  lockExpiresAt: Timestamp
+}
+type MappingVersion @table(key: ["source", "version"]) {
+  source: Source!
+  version: Int!
+  tab: String!
+  columnsJson: String!
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+type SyncRun @table(key: ["source", "idempotencyKey"]) {
+  source: Source!
+  idempotencyKey: String!
+  status: String!
+  validCount: Int!
+  invalidCount: Int!
+  startedAt: Timestamp!
+  finishedAt: Timestamp
+  sanitizedErrorsJson: String
+}
+type DatedSnapshot @table(key: ["source", "runKey", "student"]) {
+  source: Source!
+  runKey: String!
+  student: Student!
+  observedAt: Timestamp!
+  mappingVersion: Int!
+  recordJson: String!
+}
+type AssessmentConfig @table(key: ["department", "version"]) {
+  department: Department!
+  version: Int!
+  approved: Boolean! @default(value: false)
+  rulesJson: String!
+}
+type AuditEvent @table {
+  department: Department!
+  actorUid: String!
+  action: String!
+  targetKey: String!
+  result: String!
+  createdAt: Timestamp! @default(expr: "request.time")
+}

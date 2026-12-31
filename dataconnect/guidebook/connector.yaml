@@ -1,0 +1,6 @@
+connectorId: guidebook
+
+generate:
+  adminNodeSdk:
+    outputDir: ../../packages/sql-admin
+    package: '@guidebook/sql-admin'

@@ -1,0 +1,103 @@
+name: Guidebook production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: guidebook-production
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sql: ${{ steps.classify.outputs.sql }}
+      functions: ${{ steps.classify.outputs.functions }}
+      web: ${{ steps.classify.outputs.web }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --no-audit
+      - run: npx playwright install --with-deps chromium
+      - run: npm run ci:check
+      - name: Compare against last fully successful main release
+        id: classify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          base="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs" -f branch=main -f status=success -f per_page=1 --jq '.workflow_runs[0].head_sha // empty' 2>/dev/null || true)"
+          if [ "$EVENT" = workflow_dispatch ]; then
+            node scripts/classify-deploy.mjs --head "$HEAD" --force
+          else
+            node scripts/classify-deploy.mjs --base "$base" --head "$HEAD"
+          fi
+      - name: Require confirmed release setup
+        if: steps.classify.outputs.sql == 'true' || steps.classify.outputs.functions == 'true' || steps.classify.outputs.web == 'true'
+        env:
+          PRODUCTION_ENABLED: ${{ vars.PRODUCTION_ENABLED }}
+        run: test "$PRODUCTION_ENABLED" = true || { echo 'Production setup and owner approval are required. No cloud action was taken.'; exit 1; }
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && (needs.check.outputs.sql == 'true' || needs.check.outputs.functions == 'true' || needs.check.outputs.web == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      APP_HOSTING_BACKEND_ID: ${{ vars.APP_HOSTING_BACKEND_ID }}
+      GUIDEBOOK_ORIGIN: ${{ vars.GUIDEBOOK_ORIGIN }}
+      FUNCTIONS_HEALTH_URL: ${{ vars.FUNCTIONS_HEALTH_URL }}
+      SQL_CONNECT_SERVICE_ID: ${{ vars.SQL_CONNECT_SERVICE_ID }}
+      SQL_CONNECT_LOCATION: ${{ vars.SQL_CONNECT_LOCATION }}
+      FUNCTION_REGION: ${{ vars.FUNCTION_REGION }}
+      PRODUCTION_ENABLED: ${{ vars.PRODUCTION_ENABLED }}
+      RELEASE_READINESS_APPROVED: ${{ vars.RELEASE_READINESS_APPROVED }}
+      SCHEMA_APPROVED_SHA: ${{ vars.SCHEMA_APPROVED_SHA }}
+      DEPLOY_SQL: ${{ needs.check.outputs.sql }}
+      DEPLOY_FUNCTIONS: ${{ needs.check.outputs.functions }}
+      DEPLOY_WEB: ${{ needs.check.outputs.web }}
+      GUIDEBOOK_MODE: production
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit
+      - name: Verify concrete configuration before cloud authentication
+        run: npm run deploy:preflight
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+      - name: SQL Connect first
+        if: needs.check.outputs.sql == 'true'
+        run: npx firebase deploy --only dataconnect --project "$FIREBASE_PROJECT_ID" --non-interactive
+      - name: Background Functions
+        if: needs.check.outputs.functions == 'true'
+        run: npx firebase deploy --only functions --project "$FIREBASE_PROJECT_ID" --non-interactive
+      - name: App Hosting
+        if: needs.check.outputs.web == 'true'
+        run: npx firebase deploy --only "apphosting:$APP_HOSTING_BACKEND_ID" --project "$FIREBASE_PROJECT_ID" --non-interactive
+      - name: Verify selected target health
+        run: npm run deploy:smoke
