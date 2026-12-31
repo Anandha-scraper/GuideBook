@@ -1,0 +1,4 @@
+import { goalSchema } from '@guidebook/shared';
+import { authenticated, body, json, failure, ApiError } from '@/lib/server/http';
+import { getStore, scopedStudents } from '@/lib/server/store';
+export async function POST(request: Request) { try { const session = await authenticated(); if (session.mode === 'firebase') throw new ApiError(403, 'POLICY_APPROVAL_REQUIRED', 'Real writes and source connection require department policy approval.'); const result = goalSchema.safeParse(await body(request)); if (!result.success) throw new ApiError(422, 'INVALID_GOAL', 'Choose a valid goal.'); if (session.identity.role !== 'student' || !scopedStudents(session).some(s => s.id === result.data.studentId)) throw new ApiError(403, 'FORBIDDEN', 'Only your own goals can be updated.'); getStore(session).goals[result.data.goalId] = result.data.complete; return json({ ok: true }); } catch (error) { return failure(error); } }

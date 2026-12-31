@@ -1,0 +1,27 @@
+'use client';
+import { useState } from 'react';
+import { ArrowUpRight, GraduationCap, Users, Building2, LockKeyhole, ShieldCheck, ArrowRight, BookOpen } from 'lucide-react';
+import type { Role } from '@guidebook/shared';
+export function LoginForm({ demo, firebaseClient }: { demo: boolean; firebaseClient?: { apiKey: string; authDomain: string; projectId: string; authEmulator: boolean } | null }) {
+  const [role, setRole] = useState<Role>('student'), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  async function enter() {
+    setBusy(true); setError('');
+    try { const response = await fetch('/api/demo/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error?.message ?? 'Please try again.'); window.location.assign(data.redirect); } catch (e) { setError(e instanceof Error ? e.message : 'Connection unavailable.'); setBusy(false); }
+  }
+  async function googleLogin() {
+    if (!firebaseClient) return;
+    setBusy(true); setError('');
+    try {
+      const [{ initializeApp, getApps }, { getAuth, GoogleAuthProvider, signInWithPopup, setPersistence, inMemoryPersistence, signOut, connectAuthEmulator }] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
+      const app = getApps()[0] ?? initializeApp(firebaseClient); const auth = getAuth(app);
+      if (firebaseClient.authEmulator && !auth.emulatorConfig) connectAuthEmulator(auth, 'http://127.0.0.1:9099');
+      await setPersistence(auth, inMemoryPersistence); const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+      const response = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: await credential.user.getIdToken() }) });
+      const data = await response.json(); await signOut(auth); if (!response.ok) throw new Error(data.error?.message ?? 'This account is not provisioned.'); window.location.assign(data.redirect);
+    } catch (e) { setError(e instanceof Error ? e.message : 'Sign-in could not complete.'); setBusy(false); }
+  }
+  return <main className="login-page"><section className="login-story" aria-label="About Guidebook"><img className="story-logo" src="/brand/guidebook-logo-dark.svg" alt="Guidebook" width="200" height="52"/><div className="story-main"><span className="story-eyebrow">A LITTLE PROGRESS. EVERY DAY.</span><h1>Every student’s<br/>journey.</h1><span className="story-rule"/><p>Track progress.<br/>Review evidence.<br/>Plan the next step.</p><div className="story-tag"><BookOpen size={17}/>A field guide to your potential.</div></div><div className="story-pages" aria-hidden="true"><div/><div/><div/></div><span className="story-bottom">KSRCE · COMPUTER SCIENCE & ENGINEERING <ArrowUpRight size={18}/></span></section>
+  <section className="login-main"><div className="login-badge">{demo ? 'LOCAL DEMO · DEC 2026' : 'DEPARTMENT WORKSPACE'}</div><div className="login-card"><img className="login-logo" src="/brand/guidebook-logo.svg" width="280" height="68" alt="Guidebook"/><p className="eyebrow">WELCOME TO FIELDNOTES</p><h2>Your next chapter<br/>starts here.</h2><p className="login-intro">Student development and mentoring,<br/>with a clearer view of what comes next.</p>
+  {demo ? <><fieldset className="role-selector"><legend>Explore a demo workspace</legend>{([{ value: 'student', label: 'Student', text: 'My progress & possibilities', icon: GraduationCap }, { value: 'mentor', label: 'Mentor', text: 'Guide every next step', icon: Users }, { value: 'hod', label: 'HoD', text: 'A view of the department', icon: Building2 }] as const).map(({ value, label, text, icon: Icon }) => <label className={`role-option ${role === value ? 'selected' : ''}`} key={value}><input type="radio" name="role" value={value} checked={role === value} onChange={() => setRole(value)}/><span className="role-option-icon"><Icon size={20}/></span><span><strong>{label}</strong><small>{text}</small></span><span className="radio-mark" aria-hidden="true"/></label>)}</fieldset><button className="button primary login-submit" disabled={busy} onClick={enter}>{busy ? 'Opening your workspace…' : `Open ${role === 'hod' ? 'HoD' : role === 'mentor' ? 'Mentor' : 'Student'} demo`}<ArrowRight size={18}/></button><p className="demo-explanation"><ShieldCheck size={15}/>Fictional identities. Synthetic data. No Google access.</p></> : <><button className="button primary login-submit" disabled={!firebaseClient || busy} onClick={googleLogin}>{busy ? 'Signing in…' : firebaseClient ? 'Continue with Google' : 'Google sign-in awaits department setup'}</button><p className="demo-explanation">Your workspace will be assigned to your provisioned college account.</p></>}
+  {error && <div className="notice error" role="alert">{error}</div>}<div className="login-privacy"><LockKeyhole size={18}/><p>Only the records your role is permitted to see.<br/><span>Private by design. Progress with purpose.</span></p></div><details className="login-help"><summary>Need a hand?</summary><p>Contact your department administrator for account access or your mentor for record corrections. This local demo resets when its server restarts.</p></details></div><footer className="login-footer">KSRCE · Computer Science & Engineering<span>Guidebook / Fieldnotes</span></footer></section></main>;
+}

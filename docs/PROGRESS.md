@@ -9,3 +9,41 @@
 - Handoff, private setup, local files and test artifacts are ignored.
 
 No resources provisioned or deployed. Production integration remains a later gate.
+
+## Phase 1 — Role shell
+
+Signed local demo sessions, role redirects, scoped APIs, responsive tiled sidebar, mobile bottom navigation and accessible drawer are implemented. The four shell/role browser tests passed. Demo authentication is rejected in production even when the demo environment flag is set.
+
+## Phase 2 — Evening demo
+
+All Student, HoD and Mentor destinations are implemented with deterministic synthetic records (960 students, 24 assigned mentees), filterable Chart.js charts, numeric alternatives, GitHub calendar/date inspection, scoped details, local goals/reviews and simulated read-only mapping/validation/publication. All 12 browser tests passed, including seven required widths and axe on login, all dashboards and wizard. Unit/API tests and production web build passed. The final clean-install regression also passed on Node 24.15.0 / Firebase 13.5.1.
+
+## Phases 3–4 — Local backend foundation
+
+Real Firebase Auth token/session exchange, provisioned UID roles and SQL-scoped read repositories are implemented. SQL Connect schema and generated Admin SDK compile locally. Auth/SQL/Functions emulator tests passed 12/12: own/assigned/department scope, direct connector denial, revocation, unique registration constraints, locked/idempotent imports, invalid/empty source preservation, absent-row retention and atomic rollback.
+
+The Firebase web SDK audit identified vulnerable older SDK transitive dependencies. Moved to existing Node 24.15.0 and patched Firebase 13.5.1, with official App Hosting / Cloud Run runtime support and Firebase CLI support checked. The final production dependency audit reports zero vulnerabilities.
+
+Real Google account/source credentials and actual cloud IDs are absent. Google login and the read-only live workspace are gated on confirmed configuration. Real review writes and source connection administration remain blocked until departmental policy approval. The production UI does not substitute demo fixtures.
+
+
+## Final local gate — 31 December 2026
+
+Clean `npm ci --no-audit` completed successfully using the pinned Node 24.15.0 runtime. Lint, strict types, Functions build, production Next.js build and the complete local checks passed:
+
+| Suite | Passed |
+|---|---:|
+| Vitest unit/component/provider | 24 |
+| Node deployment classifier / preflight | 11 |
+| Next Route Handler integration | 14 |
+| Real Auth / SQL Connect / Functions emulators | 12 |
+| Playwright journeys / viewport / axe | 12 |
+| Total | 73 |
+
+`npm run audit:production`: zero vulnerabilities. Production server was started locally with `GUIDEBOOK_MODE=demo` deliberately set: demo session POST returned 404; session and students APIs returned 401; login contained no demo role selector. No live Google, Sheets or GitHub credentials/data were used. Scheduled trigger registration is defined, while the actual scheduler trigger is not exercised by the Auth/SQL/Functions-only emulator run; its guarded import engine is tested directly.
+
+The full CI command passed before adding the separately verified production-audit step to that command. Test screenshots initially caused a Playwright caret-style hydration warning during capture; normal functional journeys were clean. Capture now preserves the initial caret style; all three responsive/axe cases passed again without the hydration warning before push.
+
+## Production status
+
+The complete evening UI is ready as a local demo. The real backend and import transaction foundation are tested locally; richer live dashboard composition, real provider authorization, departmental write/export/assessment policies, production sizing/backup/monitoring, repository environment/branch protections and actual release smoke checks remain open. Deployment configuration is committed with fail-closed setup/readiness gates. No cloud release or paid provisioning has occurred.

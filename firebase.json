@@ -1,0 +1,41 @@
+{
+  "dataconnect": {
+    "source": "dataconnect"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "guidebook",
+      "runtime": "nodejs24",
+      "predeploy": [
+        "npm run build -w @guidebook/functions"
+      ],
+      "ignore": [
+        "node_modules",
+        ".git",
+        "tests",
+        "*.test.ts"
+      ]
+    }
+  ],
+  "emulators": {
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    },
+    "dataconnect": {
+      "host": "127.0.0.1",
+      "port": 9399,
+      "postgresPort": 5544,
+      "dataDir": ".local/dataconnect"
+    },
+    "functions": {
+      "host": "127.0.0.1",
+      "port": 5001
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  }
+}

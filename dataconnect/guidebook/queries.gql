@@ -1,0 +1,39 @@
+# All named operations are server-only. The route service resolves UID roles
+# and scopes variables before invoking the generated Admin SDK.
+query ResolveUser($uid: String!) @auth(level: NO_ACCESS) {
+  user(key: {uid: $uid}) { uid name role active verifiedEmail connectionAdmin department { id } }
+}
+query DepartmentStudents($departmentId: String!, $limit: Int!, $offset: Int!) @auth(level: NO_ACCESS) {
+  students(where: {departmentId: {eq: $departmentId}}, orderBy: {id: ASC}, limit: $limit, offset: $offset) {
+    id name registerNumber year section academicStatus codingLevel cgpa verification nextReview supportReason projectsCompleted mockInterviews lastActivity department { id } account { uid }
+  }
+}
+query OwnStudent($uid: String!, $departmentId: String!) @auth(level: NO_ACCESS) {
+  students(where: {accountUid: {eq: $uid}, departmentId: {eq: $departmentId}}, limit: 1) {
+    id name registerNumber year section academicStatus codingLevel cgpa verification nextReview supportReason projectsCompleted mockInterviews lastActivity department { id } account { uid }
+  }
+}
+query MentorStudents($mentorUid: String!, $departmentId: String!, $today: Date!) @auth(level: NO_ACCESS) {
+  mentorAssignments(where: {mentorUid: {eq: $mentorUid}, active: {eq: true}, student: {departmentId: {eq: $departmentId}}, startsAt: {le: $today}}, limit: 1000) {
+    endsAt student { id name registerNumber year section academicStatus codingLevel cgpa verification nextReview supportReason projectsCompleted mockInterviews lastActivity department { id } }
+  }
+}
+query StudentCoding($studentId: String!) @auth(level: NO_ACCESS) {
+  codingRecords(where: {studentId: {eq: $studentId}}, orderBy: {month: ASC}, limit: 240) { month newProblems easy medium hard participated observedAt sourceKey mappingVersion }
+}
+query StudentAcademics($studentId: String!) @auth(level: NO_ACCESS) {
+  academicRecords(where: {studentId: {eq: $studentId}}, limit: 500) { semester subject marks maximum verification observedAt sourceKey }
+}
+query StudentEvidence($studentId: String!) @auth(level: NO_ACCESS) {
+  evidences(where: {studentId: {eq: $studentId}}, limit: 100) { id label httpsUrl verification observedAt }
+}
+query StudentReviews($studentId: String!) @auth(level: NO_ACCESS) {
+  reviews(where: {studentId: {eq: $studentId}}, orderBy: {createdAt: DESC}, limit: 100) { id note action dueDate createdAt author { uid name } }
+}
+query ImportSource($id: String!, $runKey: String!) @auth(level: NO_ACCESS) {
+  source(key: {id: $id}) { id approved department { id } currentRunKey lastSuccess }
+  syncRun(key: {sourceId: $id, idempotencyKey: $runKey}) { status validCount invalidCount }
+}
+query SourceSnapshot($sourceId: String!, $runKey: String!) @auth(level: NO_ACCESS) {
+  datedSnapshots(where: {sourceId: {eq: $sourceId}, runKey: {eq: $runKey}}, limit: 10000) { studentId recordJson observedAt mappingVersion }
+}

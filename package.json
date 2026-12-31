@@ -8,7 +8,7 @@
     "functions"
   ],
   "engines": {
-    "node": ">=22.12 <23"
+    "node": ">=24.12 <25"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -18,7 +18,13 @@
     "test:unit": "vitest run --project unit && node --test scripts/*.test.mjs",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
-    "ci:check": "npm run lint && npm run typecheck && npm run test:unit && npm run test:integration && npm run build && npm run test:e2e"
+    "ci:check": "npm run lint && npm run typecheck && npm run test:unit && npm run test:integration && npm run test:emulators && npm run audit:production && npm run build && npm run test:e2e",
+    "test:emulators": "node scripts/emulator-check.mjs",
+    "test:emulator-suite": "vitest run --project emulators",
+    "sql:generate": "firebase dataconnect:sdk:generate --project demo-guidebook",
+    "deploy:preflight": "node scripts/release-preflight.mjs",
+    "deploy:smoke": "node scripts/release-smoke.mjs",
+    "audit:production": "npm audit --omit=dev --audit-level=high"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -26,14 +32,18 @@
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
-    "@types/node": "26.6.12",
+    "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
-    "jsdom": "31.3.0",
+    "firebase-tools": "16.0.1",
+    "jsdom": "29.1.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
-  }
+    "vitest": "5.1.2",
+    "firebase": "13.5.1",
+    "esbuild": "0.28.2"
+  },
+  "type": "module"
 }

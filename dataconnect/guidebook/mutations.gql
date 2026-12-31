@@ -1,0 +1,16 @@
+mutation SaveReview($studentId: String!, $authorUid: String!, $note: String!, $action: String!, $dueDate: Date!) @auth(level: NO_ACCESS) {
+  review_insert(data: {studentId: $studentId, authorUid: $authorUid, note: $note, action: $action, dueDate: $dueDate})
+}
+mutation SaveGoal($studentId: String!, $key: String!, $title: String!, $complete: Boolean!) @auth(level: NO_ACCESS) {
+  goal_upsert(data: {studentId: $studentId, key: $key, title: $title, complete: $complete})
+}
+mutation AcquireSourceLock($sourceId: String!, $owner: String!, $until: Timestamp!) @auth(level: NO_ACCESS) @transaction {
+  source_updateMany(where: {_and: [{id: {eq: $sourceId}, approved: {eq: true}}, {_or: [{lockExpiresAt: {isNull: true}}, {lockExpiresAt: {lt_expr: "request.time"}}]}]}, data: {lockOwner: $owner, lockExpiresAt: $until}) @check(expr: "this == 1", message: "Source is unavailable or an import is already running")
+}
+mutation ReleaseSourceLock($sourceId: String!, $owner: String!) @auth(level: NO_ACCESS) {
+  source_updateMany(where: {id: {eq: $sourceId}, lockOwner: {eq: $owner}}, data: {lockOwner: null, lockExpiresAt: null})
+}
+mutation RecordFailedImport($sourceId: String!, $runKey: String!, $owner: String!, $valid: Int!, $invalid: Int!, $errors: String!, $startedAt: Timestamp!) @auth(level: NO_ACCESS) @transaction {
+  query @redact { source(key: {id: $sourceId}) @check(expr: "this.lockOwner == vars.owner", message: "Import lease was lost") { lockOwner } }
+  syncRun_upsert(data: {sourceId: $sourceId, idempotencyKey: $runKey, status: "Failed", validCount: $valid, invalidCount: $invalid, startedAt: $startedAt, finishedAt_expr: "request.time", sanitizedErrorsJson: $errors})
+}
