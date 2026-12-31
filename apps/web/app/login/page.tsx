@@ -1,0 +1,1 @@
+export default function Login() { return <main style={{padding:48}}><img src="/brand/guidebook-logo.svg" width="230" height="60" alt="Guidebook"/><h1>Every student’s journey.</h1><p>Fieldnotes · KSRCE CSE</p></main>; }
